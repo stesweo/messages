@@ -22,18 +22,22 @@ final class Rcs {
         if (address == null) return null;
         String a = address.toLowerCase(Locale.ROOT);
         if (a.startsWith("sip:")) a = a.substring(4);
-        int at = a.indexOf('@');
-        String user = (at < 0 ? a : a.substring(0, at)).split("\\(")[0].trim();
-        boolean coded = CODE.matcher(user).matches();
-        String id = coded ? decode(user) : user;
-        boolean rbm = at >= 0 && a.substring(at + 1).startsWith("rbm.");
-        // Without the domain, it must read like an agent ID: words joined by underscores.
-        boolean agent = id.matches(coded ? "[a-z0-9-]+_[a-z0-9_-]+" : "[a-z0-9-]+_[a-z0-9_-]*agent");
-        if (!rbm && !agent) return null;
+        // Whatever follows the code (a domain or another tag) does not matter.
+        Matcher code = CODE.matcher(a);
+        String id = code.lookingAt() ? decode(code.group()) : "";
+        if (!id.matches("[a-z0-9-]{2,}_.*")) {
+            // Not a code: an agent ID written out, with or without its domain.
+            id = a.split("@")[0];
+            if (!a.contains("@rbm.") && !id.matches("[a-z0-9-]+_[a-z0-9_-]*agent")) return null;
+        }
         String word = id.split("[_@]")[0];
         if (word.isEmpty()) return null;
+        for (String known : CASED) if (known.equalsIgnoreCase(word)) return known;
         return word.substring(0, 1).toUpperCase(Locale.ROOT) + word.substring(1);
     }
+
+    /** Names that are not written with just a first capital. */
+    private static final String[] CASED = {"NEETprep", "HSBC", "HDFC", "ICICI", "SBI", "JioTag", "BookMyShow"};
 
     private static String decode(String code) {
         StringBuilder out = new StringBuilder();
