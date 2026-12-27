@@ -5,6 +5,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.Locale;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -90,5 +91,31 @@ final class Rcs {
         if (s.trim().isEmpty()) return;
         if (out.length() > 0) out.append('\n');
         out.append(s.trim());
+    }
+
+    private static final Pattern HEADER = Pattern.compile("[A-Z]{2}-([A-Z0-9]{3,9})(-[PSTG])?");
+
+    /** Header codes of common Indian senders, as code then name. */
+    private static final String[] SENDERS = {
+            "KOTAK", "Kotak Bank", "HDFC", "HDFC Bank", "ICICI", "ICICI Bank", "SBI", "SBI",
+            "AXIS", "Axis Bank", "PNB", "Punjab National Bank", "BOI", "Bank of India",
+            "CANBNK", "Canara Bank", "IDFC", "IDFC FIRST Bank", "PAYTM", "Paytm", "PHONPE", "PhonePe",
+            "JIO", "Jio", "AIRTEL", "Airtel", "AMAZON", "Amazon", "FLPKRT", "Flipkart",
+            "SWIGGY", "Swiggy", "ZOMATO", "Zomato", "IRCTC", "IRCTC", "UIDAI", "Aadhaar",
+            "NEETPR", "NEETprep"};
+
+    /**
+     * The sender behind a header such as "VM-KOTAKB-S": its name if known, else the code itself.
+     * Null if [address] is not a header.
+     */
+    static String headerName(String address) {
+        if (address == null) return null;
+        Matcher m = HEADER.matcher(address.toUpperCase(Locale.ROOT));
+        if (!m.matches()) return null;
+        String code = m.group(1);
+        for (int i = 0; i < SENDERS.length; i += 2) {
+            if (code.startsWith(SENDERS[i])) return SENDERS[i + 1];
+        }
+        return code;
     }
 }

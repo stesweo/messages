@@ -39,7 +39,7 @@ import java.util.Set;
 
 /** The conversation list, and the pages reached from it: new chat, archive and settings. */
 public class MainActivity extends Activity {
-    private static final int LIST = 0, ARCHIVED = 1, NEW = 2, SETTINGS = 3;
+    private static final int LIST = 0, ARCHIVED = 1, NEW = 2, SETTINGS = 3, BLOCKED = 4;
 
     /** One row of whichever page is open. */
     private static final class Item {
@@ -225,11 +225,12 @@ public class MainActivity extends Activity {
 
     private void show(int to) {
         page = to;
-        title.setText(to == NEW ? "New chat" : to == ARCHIVED ? "Archived" : "Settings");
+        title.setText(to == NEW ? "New chat" : to == ARCHIVED ? "Archived"
+                : to == BLOCKED ? "Blocked numbers" : "Settings");
         title.setVisibility(to == LIST ? View.GONE : View.VISIBLE);
         header.setVisibility(to == LIST || to == NEW ? View.VISIBLE : View.GONE);
         field.setHint(to == NEW ? "Name or number" : "Search messages");
-        hint.setText(to == NEW ? "OK:chat  CALL:call" : to == SETTINGS ? "OK:select  BACK:close"
+        hint.setText(to == NEW ? "OK:chat  CALL:call" : to == SETTINGS || to == BLOCKED ? "OK:select  BACK:close"
                 : "OK:open  MENU:options");
         field.setText("");
         items.clear();
@@ -259,7 +260,8 @@ public class MainActivity extends Activity {
             return;
         }
         App.io.execute(() -> {
-            List<Item> out = where == NEW ? people(query) : conversations(where == ARCHIVED, query);
+            List<Item> out = where == NEW ? people(query) : where == BLOCKED ? blockedNumbers()
+                    : conversations(where == ARCHIVED, query);
             handler.post(() -> {
                 if (mine == generation) replace(out);
             });
@@ -366,10 +368,31 @@ public class MainActivity extends Activity {
                         .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())
                         .putExtra(Settings.EXTRA_CHANNEL_ID, Notif.CHANNEL))));
         out.add(header("// Messages"));
+        out.add(item("Blocked numbers", null, () -> show(BLOCKED)));
         out.add(toggle("Delivery reports", Prefs.REPORTS));
         out.add(toggle("Group messaging", Prefs.GROUP));
         out.add(toggle("Auto-download MMS", Prefs.AUTO_MMS));
         out.add(toggle("Hide key hints", Prefs.HIDE_HINT));
+        return out;
+    }
+
+    private List<Item> blockedNumbers() {
+        List<Item> out = new ArrayList<>();
+        List<Data.Blocked> blocked = Data.blocked(this);
+        if (blocked == null) out.add(header("Set as default app first"));
+        else if (blocked.isEmpty()) out.add(header("No blocked numbers"));
+        else for (Data.Blocked b : blocked) {
+            String number = Data.pretty(b.number);
+            String who = b.name != null ? b.name : number;
+            Item i = item(who, b.name != null ? number : null, () -> Ui.confirm(this, "Unblock " + who + "?",
+                    "Unblock", () -> {
+                        Toast.makeText(this, Data.unblock(this, b.number) ? "Unblocked" : "Could not unblock",
+                                Toast.LENGTH_SHORT).show();
+                        reload();
+                    }));
+            i.right = "Unblock";
+            out.add(i);
+        }
         return out;
     }
 
@@ -513,7 +536,9 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (page != LIST) {
+        if (page == BLOCKED) {
+            show(SETTINGS);
+        } else if (page != LIST) {
             forward = null;
             forwardPicture = null;
             show(LIST);

@@ -78,6 +78,15 @@ final class Data {
         if (number == null || number.isEmpty()) return "Unknown";
         String hit = names.get(number);
         if (hit != null) return hit;
+        String out = contactName(c, number);
+        if (out == null) out = Rcs.businessName(number);
+        if (out == null) out = Rcs.headerName(number);
+        if (out == null) out = pretty(number);
+        names.put(number, out);
+        return out;
+    }
+
+    private static String contactName(Context c, String number) {
         String out = null;
         if (has(c, Manifest.permission.READ_CONTACTS)) {
             Uri u = Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(number));
@@ -87,10 +96,17 @@ final class Data {
             } catch (RuntimeException ignored) {
             }
         }
-        if (out == null) out = Rcs.businessName(number);
-        if (out == null) out = pretty(number);
-        names.put(number, out);
         return out;
+    }
+
+    /** The name the Dialer got from the network (CNAP) on a call from [number], or null. */
+    private static String networkName(Context c, String number) {
+        Uri u = Uri.withAppendedPath(Uri.parse("content://app.qindialer.names"), Uri.encode(number));
+        try (Cursor q = c.getContentResolver().query(u, null, null, null, null)) {
+            return q != null && q.moveToFirst() ? q.getString(0) : null;
+        } catch (RuntimeException e) {
+            return null;
+        }
     }
 
     /** "+91 98765 43210"; anything that is not a ten-digit number is left alone. */
@@ -327,6 +343,39 @@ final class Data {
             ContentValues v = new ContentValues();
             v.put(BlockedNumberContract.BlockedNumbers.COLUMN_ORIGINAL_NUMBER, number);
             c.getContentResolver().insert(BlockedNumberContract.BlockedNumbers.CONTENT_URI, v);
+            return true;
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    static final class Blocked {
+        String number, name;      // name is null if none is known
+    }
+
+    /** The phone's block list, or null if this app is not allowed to see it. */
+    static List<Blocked> blocked(Context c) {
+        List<Blocked> out = new ArrayList<>();
+        try (Cursor q = c.getContentResolver().query(BlockedNumberContract.BlockedNumbers.CONTENT_URI,
+                new String[]{BlockedNumberContract.BlockedNumbers.COLUMN_ORIGINAL_NUMBER}, null, null, null)) {
+            while (q != null && q.moveToNext()) {
+                Blocked b = new Blocked();
+                b.number = q.getString(0);
+                b.name = contactName(c, b.number);
+                if (b.name == null) b.name = networkName(c, b.number);
+                if (b.name == null) b.name = Rcs.businessName(b.number);
+                if (b.name == null) b.name = Rcs.headerName(b.number);
+                out.add(b);
+            }
+        } catch (RuntimeException e) {
+            return null;
+        }
+        return out;
+    }
+
+    static boolean unblock(Context c, String number) {
+        try {
+            BlockedNumberContract.unblock(c, number);
             return true;
         } catch (RuntimeException e) {
             return false;
