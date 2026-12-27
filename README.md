@@ -21,8 +21,7 @@ and need mobile data.
 
 ## Business messages
 RCS business messages left in the phone's store by another app show the sender's name (decoded
-from the agent ID) and the card's text. The Unsubscribe bar opens Google Messages: this app cannot
-send RCS.
+from the agent ID) and the card's text.
 
 ## Releases
 Pushes to `main` build and publish a signed APK. The repository needs the secrets
