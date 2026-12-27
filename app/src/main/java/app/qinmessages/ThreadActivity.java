@@ -526,6 +526,11 @@ public class ThreadActivity extends Activity {
             if (e.getAction() == KeyEvent.ACTION_UP) options();
             return true;
         }
+        // Holding # opens the menu, except while typing, where # belongs to the keyboard.
+        if (code == KeyEvent.KEYCODE_POUND && !box.hasFocus()) {
+            if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 1) options();
+            return true;
+        }
         if (code == KeyEvent.KEYCODE_CALL) {
             if (e.getAction() == KeyEvent.ACTION_UP) call();
             return true;

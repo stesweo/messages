@@ -7,9 +7,9 @@ MMS message code (`pdu/`, Apache 2.0).
 ## Keys
 | Where | Keys |
 |---|---|
-| Conversations | Up/Down: move - OK: open - Menu: options - Call: call |
+| Conversations | Up/Down: move - OK: open - hold # (or Menu): options - Call: call |
 | New chat | type a name or number - OK: chat - Call: call |
-| Conversation | OK in the text box: send - Up: into the messages - OK on a message: copy, forward, delete, save - Menu: options - Call: call |
+| Conversation | OK in the text box: send - Up: into the messages - OK on a message: copy, forward, delete, save - hold # outside the text box (or Menu): options - Call: call |
 
 ## What it does
 SMS and MMS (pictures and group messages), delivery reports, drafts, search, archive, block,

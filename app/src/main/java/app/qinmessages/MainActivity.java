@@ -481,12 +481,27 @@ public class MainActivity extends Activity {
         return i >= 0 && i < items.size() ? items.get(i) : null;
     }
 
+    private void openMenu() {
+        Item i = selected();
+        if (i != null && i.menu != null) i.menu.run();
+        else options();
+    }
+
+    /** Holding # opens the menu, except while typing, where # belongs to the keyboard. */
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent e) {
+        if (e.getKeyCode() == KeyEvent.KEYCODE_POUND && !(getCurrentFocus() instanceof EditText)) {
+            if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 1) openMenu();
+            return true;
+        }
+        return super.dispatchKeyEvent(e);
+    }
+
     @Override
     public boolean onKeyUp(int code, KeyEvent e) {
         Item i = selected();
         if (code == KeyEvent.KEYCODE_MENU) {
-            if (i != null && i.menu != null) i.menu.run();
-            else options();
+            openMenu();
             return true;
         }
         if (code == KeyEvent.KEYCODE_CALL && i != null && i.number != null) {
