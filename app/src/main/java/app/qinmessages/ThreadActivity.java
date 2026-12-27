@@ -65,7 +65,7 @@ public class ThreadActivity extends Activity {
     private List<String> numbers = new ArrayList<>();
     private String title = "";
     private Uri picture;
-    private TextView name, attached;
+    private TextView name, attached, unsubscribe;
     private Avatar avatar;
     private ListView list;
     private EditText box;
@@ -117,6 +117,18 @@ public class ThreadActivity extends Activity {
         attached.setVisibility(View.GONE);
         attached.setOnClickListener(v -> attach(null));
         root.addView(attached);
+
+        unsubscribe = Ui.text(this, "Unsubscribe to stop receiving messages", 16, Theme.text);
+        unsubscribe.setId(View.generateViewId());
+        unsubscribe.setGravity(Gravity.CENTER);
+        unsubscribe.setPadding(Theme.px(12), Theme.px(10), Theme.px(12), Theme.px(10));
+        unsubscribe.setBackground(Theme.shape(Theme.surface, Theme.line, 1, 6));
+        unsubscribe.setFocusable(true);
+        unsubscribe.setVisibility(View.GONE);
+        unsubscribe.setOnFocusChangeListener((v, on) -> v.setBackground(
+                Theme.shape(on ? Theme.cardHi : Theme.surface, on ? Theme.text : Theme.line, 1, 6)));
+        unsubscribe.setOnClickListener(v -> unsubscribe());
+        root.addView(unsubscribe);
 
         LinearLayout bottom = Ui.row(this);
         bottom.setPadding(Theme.px(2), Theme.px(4), Theme.px(8), Theme.px(6));
@@ -178,7 +190,14 @@ public class ThreadActivity extends Activity {
         App.io.execute(() -> {
             if (numbers.isEmpty()) numbers = Data.numbersOf(this, thread);
             String t = Data.title(this, numbers);
+            boolean business = numbers.size() == 1 && Rcs.businessName(numbers.get(0)) != null;
             handler.post(() -> {
+                // The bar sits between the messages and the text box, for the D-pad too.
+                unsubscribe.setVisibility(business ? View.VISIBLE : View.GONE);
+                box.setNextFocusUpId(business ? unsubscribe.getId() : list.getId());
+                list.setNextFocusDownId(business ? unsubscribe.getId() : box.getId());
+                unsubscribe.setNextFocusUpId(list.getId());
+                unsubscribe.setNextFocusDownId(box.getId());
                 title = t;
                 name.setText(t);
                 avatar.setName(t);
@@ -413,6 +432,15 @@ public class ThreadActivity extends Activity {
         if (request == 1 && result == RESULT_OK && data != null) attach(data.getData());
     }
 
+    /** Only an RCS app can tell the business to stop, so this leads there. */
+    private void unsubscribe() {
+        Ui.confirm(this, "Unsubscribe in Google Messages? Open this chat there with RCS on.", "Open", () -> {
+            Intent i = getPackageManager().getLaunchIntentForPackage("com.google.android.apps.messaging");
+            if (i == null) toast("Google Messages is not installed");
+            else startActivity(i);
+        });
+    }
+
     private void call() {
         if (numbers.size() != 1) return;
         boolean direct = Data.has(this, Manifest.permission.CALL_PHONE);
@@ -502,6 +530,8 @@ public class ThreadActivity extends Activity {
             d.put((m.mms ? "Picture or group message" : "Text message"), () -> {});
             d.put((m.mine ? "To " : "From ") + (m.mine ? title : m.from == null ? "Unknown" : Data.pretty(m.from)), () -> {});
             d.put(new SimpleDateFormat("MMM d yyyy, HH:mm", Locale.US).format(new Date(m.date)), () -> {});
+            // What the message is made of, for telling why something does not show.
+            for (Data.Part p : m.parts) d.put(p.type, () -> {});
             Ui.menu(this, "Details", d);
         });
         menu.put("Delete", () -> Ui.confirm(this, "Delete message?", "Delete", () -> {

@@ -19,6 +19,11 @@ Make it the default messaging app when asked: without that it can neither receiv
 messages. It has no internet permission; picture messages go through the phone's own MMS service
 and need mobile data.
 
+## Business messages
+RCS business messages left in the phone's store by another app show the sender's name (decoded
+from the agent ID) and the card's text. The Unsubscribe bar opens Google Messages: this app cannot
+send RCS.
+
 ## Releases
 Pushes to `main` build and publish a signed APK. The repository needs the secrets
 `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD` and `KEY_ALIAS`.

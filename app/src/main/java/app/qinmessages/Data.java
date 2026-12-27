@@ -87,6 +87,7 @@ final class Data {
             } catch (RuntimeException ignored) {
             }
         }
+        if (out == null) out = Rcs.businessName(number);
         if (out == null) out = pretty(number);
         names.put(number, out);
         return out;
@@ -252,6 +253,16 @@ final class Data {
                     if (text.length() > 0) text.append('\n');
                     text.append(s);
                     continue;
+                }
+                if (type.contains("json") || type.startsWith("application/vnd.gsma")
+                        || type.equals("application/octet-stream")) {
+                    String stored = q.getString(2);
+                    String card = Rcs.cardText(stored != null ? stored : readText(c, q.getLong(0)));
+                    if (card != null) {
+                        if (text.length() > 0) text.append('\n');
+                        text.append(card);
+                        continue;
+                    }
                 }
                 Part p = new Part();
                 p.id = q.getLong(0);
