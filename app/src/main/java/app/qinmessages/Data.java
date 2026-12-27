@@ -111,6 +111,8 @@ final class Data {
 
     /** "+91 98765 43210"; anything that is not a ten-digit number is left alone. */
     static String pretty(String n) {
+        String id = Rcs.decodedId(n);
+        if (id != null) return id;
         String d = n.replaceAll("[ ()-]", "");
         if (!d.matches("\\+?[0-9]{10,15}")) return n;
         int cut = d.length() - 10;

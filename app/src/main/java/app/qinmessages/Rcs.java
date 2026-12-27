@@ -15,22 +15,34 @@ import java.util.regex.Pattern;
 final class Rcs {
     private Rcs() {}
 
-    private static final Pattern CODE = Pattern.compile("[a-z2-7]{16,}");
+    private static final Pattern CODE = Pattern.compile("[a-z2-7]{8,}");
 
-    /** "Neetprep" for the code of "neetprep_..._agent", or null if this is no business sender. */
-    static String businessName(String address) {
+    /** The agent ID written in a coded sender, or null if [address] is not a readable code. */
+    static String decodedId(String address) {
         if (address == null) return null;
         String a = address.toLowerCase(Locale.ROOT);
         if (a.startsWith("sip:")) a = a.substring(4);
         // Whatever follows the code (a domain or another tag) does not matter.
         Matcher code = CODE.matcher(a);
-        String id = code.lookingAt() ? decode(code.group()) : "";
-        if (!id.matches("[a-z0-9-]{2,}_.*")) {
-            // Not a code: an agent ID written out, with or without its domain.
+        // Digits alone are a phone number, not a code.
+        if (!code.lookingAt() || code.group().matches("[0-9]+")) return null;
+        String id = decode(code.group());
+        // Ordinary words and random letters decode to junk, which these reject.
+        return id.matches("[a-z0-9_.-]+") || id.matches("[a-z0-9-]{2,}_.*") ? id : null;
+    }
+
+    /** The name in a business sender's code or agent ID, or null if it is neither. */
+    static String businessName(String address) {
+        if (address == null) return null;
+        String a = address.toLowerCase(Locale.ROOT);
+        if (a.startsWith("sip:")) a = a.substring(4);
+        String id = decodedId(a);
+        if (id == null) {
+            // An agent ID written out, with or without its domain.
             id = a.split("@")[0];
             if (!a.contains("@rbm.") && !id.matches("[a-z0-9-]+_[a-z0-9_-]*agent")) return null;
         }
-        String word = id.split("[_@]")[0];
+        String word = id.split("[_.@]")[0];
         if (word.isEmpty()) return null;
         for (String known : CASED) if (known.equalsIgnoreCase(word)) return known;
         return word.substring(0, 1).toUpperCase(Locale.ROOT) + word.substring(1);
