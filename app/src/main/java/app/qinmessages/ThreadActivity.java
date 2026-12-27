@@ -91,12 +91,17 @@ public class ThreadActivity extends Activity {
         LinearLayout top = Ui.row(this);
         top.setPadding(Theme.px(4), Theme.px(6), Theme.px(4), Theme.px(6));
         top.addView(Ui.button(this, R.drawable.ic_back, "Back", this::finish), Ui.lp(Theme.px(48), Theme.px(48)));
-        avatar = new Avatar(this, 40);
-        top.addView(avatar);
-        name = Ui.text(this, "", 21, Theme.text);
+        top.addView(new View(this), Ui.lp(Theme.px(48), 1)); // balances the two buttons on the right
+        LinearLayout who = Ui.column(this);
+        who.setGravity(Gravity.CENTER_HORIZONTAL);
+        avatar = new Avatar(this, 46);
+        who.addView(avatar);
+        name = Ui.text(this, "", 15, Theme.text);
         Ui.oneLine(name);
-        name.setPadding(Theme.px(10), 0, 0, 0);
-        top.addView(name, Ui.lp(0, Ui.WRAP, 1f));
+        name.setGravity(Gravity.CENTER);
+        name.setPadding(0, Theme.px(5), 0, 0);
+        who.addView(name, Ui.lp(Ui.MATCH, Ui.WRAP));
+        top.addView(who, Ui.lp(0, Ui.WRAP, 1f));
         top.addView(Ui.button(this, R.drawable.ic_call, "Call", this::call), Ui.lp(Theme.px(48), Theme.px(48)));
         top.addView(Ui.button(this, R.drawable.ic_more, "Options", this::options), Ui.lp(Theme.px(48), Theme.px(48)));
         root.addView(top);
@@ -141,6 +146,8 @@ public class ThreadActivity extends Activity {
         list.setNextFocusDownId(box.getId());
         bottom.addView(box, Ui.lp(0, Ui.WRAP, 1f));
         ImageView send = Ui.button(this, R.drawable.ic_send, "Send", this::send);
+        send.setBackground(new Frame(Theme.text, 0, 0, Theme.px(26)));
+        send.setImageTintList(android.content.res.ColorStateList.valueOf(Theme.onAccent));
         LinearLayout.LayoutParams sp = Ui.lp(Theme.px(52), Theme.px(52));
         sp.leftMargin = Theme.px(4);
         bottom.addView(send, sp);

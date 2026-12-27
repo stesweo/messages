@@ -457,7 +457,8 @@ public class MainActivity extends Activity {
         TextView name = Ui.text(this, i.title, 21, Theme.text);
         Ui.oneLine(name);
         top.addView(name, Ui.lp(0, Ui.WRAP, 1f));
-        if (i.right != null) {
+        boolean isSwitch = i.right != null && i.right.startsWith("[");
+        if (i.right != null && !isSwitch) {
             TextView right = Ui.text(this, i.right, 15, i.strong ? Theme.text : Theme.dim);
             right.setTypeface(Theme.regular);
             right.setPadding(Theme.px(8), 0, 0, 0);
@@ -472,6 +473,7 @@ public class MainActivity extends Activity {
             col.addView(sub);
         }
         r.addView(col, Ui.lp(0, Ui.WRAP, 1f));
+        if (isSwitch) r.addView(Kit.toggle(this, i.right.equals("[ON]")));
         r.setGravity(Gravity.CENTER_VERTICAL);
         return r;
     }
