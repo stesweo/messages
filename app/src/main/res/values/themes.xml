@@ -1,0 +1,8 @@
+<resources>
+    <!-- The app paints its own background; no preview window. -->
+    <style name="Theme.Messages" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowDisablePreview">true</item>
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:colorAccent">#6EFAE1</item>
+    </style>
+</resources>
