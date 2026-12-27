@@ -80,7 +80,6 @@ final class Data {
         if (hit != null) return hit;
         String out = contactName(c, number);
         if (out == null) out = Rcs.businessName(number);
-        if (out == null) out = Rcs.headerName(number);
         if (out == null) out = pretty(number);
         names.put(number, out);
         return out;
@@ -366,7 +365,6 @@ final class Data {
                 b.name = contactName(c, b.number);
                 if (b.name == null) b.name = networkName(c, b.number);
                 if (b.name == null) b.name = Rcs.businessName(b.number);
-                if (b.name == null) b.name = Rcs.headerName(b.number);
                 out.add(b);
             }
         } catch (RuntimeException e) {
