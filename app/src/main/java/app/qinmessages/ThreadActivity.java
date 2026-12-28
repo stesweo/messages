@@ -145,7 +145,7 @@ public class ThreadActivity extends Activity {
         sp.leftMargin = Theme.px(4);
         bottom.addView(send, sp);
         root.addView(bottom);
-        root.addView(Ui.hint(this, "OK: send  UP: messages  MENU: options"));
+        root.addView(Ui.hint(this, "OK: send  UP: messages  hold #: menu"));
         setContentView(root);
 
         open(getIntent());
@@ -231,7 +231,7 @@ public class ThreadActivity extends Activity {
         LinearLayout col = Ui.column(this);
         col.setGravity(m.mine ? Gravity.END : Gravity.START);
         if (i == 0 || !day(messages.get(i - 1).date).equals(day(m.date))) {
-            TextView d = Ui.text(this, "// " + day(m.date), 15, Theme.dim);
+            TextView d = Ui.text(this, "" + day(m.date), 15, Theme.dim);
             d.setGravity(Gravity.CENTER);
             d.setPadding(0, Theme.px(6), 0, Theme.px(10));
             col.addView(d, Ui.lp(Ui.MATCH, Ui.WRAP));
@@ -394,7 +394,7 @@ public class ThreadActivity extends Activity {
 
     private void attach(Uri uri) {
         picture = uri;
-        attached.setText("// Picture attached (tap or MENU to remove)");
+        attached.setText("Picture attached (tap to remove)");
         attached.setVisibility(uri == null ? View.GONE : View.VISIBLE);
     }
 

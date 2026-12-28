@@ -240,7 +240,7 @@ public class MainActivity extends Activity {
         header.setVisibility(to == LIST || to == NEW ? View.VISIBLE : View.GONE);
         field.setHint(to == NEW ? "Name or number" : "Search messages");
         hint.setText(to == NEW ? "OK: chat  CALL: call" : to == SETTINGS || to == BLOCKED ? "OK: select  BACK: close"
-                : "OK: open  MENU: options");
+                : "OK: open  hold #: menu");
         field.setText("");
         items.clear();
         adapter.notifyDataSetChanged();
@@ -332,7 +332,7 @@ public class MainActivity extends Activity {
     }
 
     private Item start() {
-        Item i = item("+ Start chat", null, () -> show(NEW));
+        Item i = item(Icons.PLUS + "  Start chat", null, () -> show(NEW));
         i.strong = true;
         return i;
     }
@@ -367,7 +367,7 @@ public class MainActivity extends Activity {
 
     private List<Item> settings() {
         List<Item> out = new ArrayList<>();
-        out.add(header("// General"));
+        out.add(header("General"));
         out.add(item("Default app", isDefault() ? "This app" : "Another app. OK to change", () -> {
             if (isDefault()) startActivity(new Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS));
             else askDefault();
@@ -376,7 +376,7 @@ public class MainActivity extends Activity {
                 new Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
                         .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())
                         .putExtra(Settings.EXTRA_CHANNEL_ID, Notif.CHANNEL))));
-        out.add(header("// Messages"));
+        out.add(header("Messages"));
         out.add(item("Blocked numbers", null, () -> show(BLOCKED)));
         out.add(toggle("Delivery reports", Prefs.REPORTS));
         out.add(toggle("Group messaging", Prefs.GROUP));
