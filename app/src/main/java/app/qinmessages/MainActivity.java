@@ -98,7 +98,7 @@ public class MainActivity extends Activity {
         field.setImeOptions(EditorInfo.IME_FLAG_NO_EXTRACT_UI | EditorInfo.IME_FLAG_NO_FULLSCREEN
                 | EditorInfo.IME_ACTION_DONE);
         field.setTextSize(TypedValue.COMPLEX_UNIT_PX, Theme.textPx(20));
-        field.setTypeface(Theme.bold);
+        field.setTypeface(Theme.regular);
         field.setTextColor(Theme.text);
         field.setHintTextColor(Theme.dim);
         field.addTextChangedListener(new TextWatcher() {
@@ -127,7 +127,12 @@ public class MainActivity extends Activity {
             items.get(i).menu.run();
             return true;
         });
-        root.addView(list, Ui.lp(Ui.MATCH, 0, 1f));
+        list.setBackground(Theme.card());
+        list.setClipToPadding(true);
+        list.setPadding(Theme.px(6), Theme.px(6), Theme.px(6), Theme.px(6));
+        LinearLayout.LayoutParams lp = Ui.lp(Ui.MATCH, 0, 1f);
+        lp.setMargins(Theme.px(10), 0, Theme.px(10), 0);
+        root.addView(list, lp);
         hint = Ui.hint(this, "");
         root.addView(hint);
         setContentView(root);
@@ -230,8 +235,8 @@ public class MainActivity extends Activity {
         title.setVisibility(to == LIST ? View.GONE : View.VISIBLE);
         header.setVisibility(to == LIST || to == NEW ? View.VISIBLE : View.GONE);
         field.setHint(to == NEW ? "Name or number" : "Search messages");
-        hint.setText(to == NEW ? "OK:chat  CALL:call" : to == SETTINGS || to == BLOCKED ? "OK:select  BACK:close"
-                : "OK:open  MENU:options");
+        hint.setText(to == NEW ? "OK: chat  CALL: call" : to == SETTINGS || to == BLOCKED ? "OK: select  BACK: close"
+                : "OK: open  MENU: options");
         field.setText("");
         items.clear();
         adapter.notifyDataSetChanged();
@@ -413,8 +418,8 @@ public class MainActivity extends Activity {
             return t;
         }
         LinearLayout r = Ui.row(this);
-        r.setBackground(Theme.shape(i.strong ? Theme.cardHi : Theme.surface,
-                i.strong ? Theme.text : Theme.line, 1, 6));
+        // Unread rows stand out by their bright, bold text; a fill would read as the cursor.
+        r.setBackground(Theme.shape(Theme.surface, Theme.line, 1, 6));
         r.setMinimumHeight(Theme.px(i.avatar != null ? 72 : 56));
         r.setPadding(Theme.px(10), Theme.px(8), Theme.px(12), Theme.px(8));
         if (i.avatar != null) {
@@ -427,6 +432,7 @@ public class MainActivity extends Activity {
         LinearLayout col = Ui.column(this);
         LinearLayout top = Ui.row(this);
         TextView name = Ui.text(this, i.title, 20, Theme.text);
+        if (i.strong) name.setTypeface(Theme.bold);
         Ui.oneLine(name);
         top.addView(name, Ui.lp(0, Ui.WRAP, 1f));
         if (i.right != null) {

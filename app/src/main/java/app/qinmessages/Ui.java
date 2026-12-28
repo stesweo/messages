@@ -34,8 +34,7 @@ final class Ui {
         t.setTextSize(TypedValue.COMPLEX_UNIT_PX, Theme.textPx(size));
         t.setTextColor(color);
         t.setIncludeFontPadding(false);
-        t.setTypeface(Theme.bold);
-        if (color == Theme.text) Theme.glow(t, color);
+        t.setTypeface(size >= 24 ? Theme.bold : Theme.regular);
         return t;
     }
 
@@ -115,9 +114,9 @@ final class Ui {
         Dialog d = new Dialog(a);
         d.requestWindowFeature(Window.FEATURE_NO_TITLE);
         LinearLayout box = column(a);
-        box.setBackground(Theme.shape(Theme.surface, Theme.text, 1.5f, 7));
+        box.setBackground(Theme.shape(0xFF1F1F22, 0, 0, 7));
         box.setPadding(Theme.px(4), Theme.px(10), Theme.px(4), Theme.px(8));
-        TextView head = text(a, "// " + title, 18, Theme.dim);
+        TextView head = text(a, title, 18, Theme.dim);
         oneLine(head);
         head.setPadding(Theme.px(12), 0, Theme.px(12), Theme.px(6));
         box.addView(head);

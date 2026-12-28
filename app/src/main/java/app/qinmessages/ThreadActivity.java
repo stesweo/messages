@@ -145,7 +145,7 @@ public class ThreadActivity extends Activity {
         sp.leftMargin = Theme.px(4);
         bottom.addView(send, sp);
         root.addView(bottom);
-        root.addView(Ui.hint(this, "OK:send  UP:messages  MENU:options"));
+        root.addView(Ui.hint(this, "OK: send  UP: messages  MENU: options"));
         setContentView(root);
 
         open(getIntent());
@@ -256,7 +256,6 @@ public class ThreadActivity extends Activity {
         if (!m.body.isEmpty()) {
             TextView t = Ui.text(this, m.body, 19, Theme.text);
             t.setTypeface(Theme.regular);
-            t.setShadowLayer(0, 0, 0, 0);
             t.setLineSpacing(0, 1.2f);
             t.setMaxWidth(Theme.px(360));
             // Underlined, but OK and taps still belong to the message: links open from its menu.
