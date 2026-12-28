@@ -93,7 +93,7 @@ final class Ui {
     static ListView list(Context c) {
         ListView l = new ListView(c);
         l.setDivider(new ColorDrawable(0));
-        l.setDividerHeight(0);
+        l.setDividerHeight(Theme.px(6));
         l.setSelector(Theme.shape(0, Theme.text, 2.5f, 6));
         l.setDrawSelectorOnTop(true);
         l.setVerticalScrollBarEnabled(false);
@@ -115,9 +115,9 @@ final class Ui {
         Dialog d = new Dialog(a);
         d.requestWindowFeature(Window.FEATURE_NO_TITLE);
         LinearLayout box = column(a);
-        box.setBackground(Theme.shape(Theme.card, Theme.line, 1, 7));
+        box.setBackground(Theme.shape(Theme.surface, Theme.text, 1.5f, 7));
         box.setPadding(Theme.px(4), Theme.px(10), Theme.px(4), Theme.px(8));
-        TextView head = text(a, title, 18, Theme.dim);
+        TextView head = text(a, "// " + title, 18, Theme.dim);
         oneLine(head);
         head.setPadding(Theme.px(12), 0, Theme.px(12), Theme.px(6));
         box.addView(head);

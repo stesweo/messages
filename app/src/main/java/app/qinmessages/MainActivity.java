@@ -4,7 +4,6 @@ import android.Manifest;
 import android.app.Activity;
 import android.app.role.RoleManager;
 import android.content.Intent;
-import android.content.res.ColorStateList;
 import android.database.ContentObserver;
 import android.net.Uri;
 import android.os.Bundle;
@@ -21,10 +20,8 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
-import android.view.inputmethod.InputMethodManager;
 import android.widget.BaseAdapter;
 import android.widget.EditText;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.TextView;
@@ -63,9 +60,7 @@ public class MainActivity extends Activity {
         }
     };
     private int page = LIST, generation;
-    private LinearLayout header, heading;
-    private NavBar nav;
-    private boolean searching;
+    private LinearLayout header;
     private TextView title, hint;
     private EditText field;
     private ListView list;
@@ -78,7 +73,7 @@ public class MainActivity extends Activity {
         @Override public long getItemId(int i) { return i; }
         @Override public boolean areAllItemsEnabled() { return false; }
         @Override public boolean isEnabled(int i) { return items.get(i).action != null; }
-        @Override public View getView(int i, View old, ViewGroup parent) { return row(i); }
+        @Override public View getView(int i, View old, ViewGroup parent) { return row(items.get(i)); }
     };
 
     @Override
@@ -90,21 +85,13 @@ public class MainActivity extends Activity {
         LinearLayout root = Ui.column(this);
         root.setBackgroundColor(Theme.surface);
 
-        heading = Ui.row(this);
-        heading.setPadding(Theme.px(16), Theme.px(12), Theme.px(8), Theme.px(8));
-        title = Ui.text(this, "", 36, Theme.text);
-        Ui.oneLine(title);
-        heading.addView(title, Ui.lp(0, Ui.WRAP, 1f));
-        for (View v : new View[]{Ui.button(this, R.drawable.ic_search, "Search", this::search),
-                Ui.button(this, R.drawable.nav_compose, "Start chat", () -> show(NEW)),
-                Ui.button(this, R.drawable.ic_more, "Options", this::options)}) {
-            heading.addView(v, Ui.lp(Theme.px(50), Theme.px(50)));
-        }
-        root.addView(heading);
+        title = Ui.text(this, "", 24, Theme.text);
+        title.setPadding(Theme.px(16), Theme.px(14), Theme.px(16), Theme.px(8));
+        root.addView(title);
 
         header = Ui.row(this);
         header.setBackground(Theme.shape(Theme.surface, Theme.line, 1, 6));
-        header.setPadding(Theme.px(14), 0, Theme.px(8), 0);
+        header.setPadding(Theme.px(8), 0, Theme.px(4), 0);
         field = new EditText(this);
         field.setBackground(null);
         field.setSingleLine(true);
@@ -121,12 +108,11 @@ public class MainActivity extends Activity {
                 reload();
             }
         });
-        ImageView glass = new ImageView(this);
-        glass.setImageResource(R.drawable.ic_search);
-        glass.setImageTintList(ColorStateList.valueOf(Theme.dim));
-        header.addView(glass, Ui.lp(Theme.px(26), Theme.px(26)));
-        field.setPadding(Theme.px(10), 0, 0, 0);
+        header.addView(Ui.button(this, R.drawable.ic_search, "Search", () -> field.requestFocus()),
+                Ui.lp(Theme.px(48), Theme.px(48)));
         header.addView(field, Ui.lp(0, Ui.WRAP, 1f));
+        header.addView(Ui.button(this, R.drawable.ic_more, "Options", this::options),
+                Ui.lp(Theme.px(48), Theme.px(48)));
         LinearLayout.LayoutParams hp = Ui.lp(Ui.MATCH, Theme.px(58));
         hp.setMargins(Theme.px(10), Theme.px(8), Theme.px(10), Theme.px(4));
         root.addView(header, hp);
@@ -144,10 +130,6 @@ public class MainActivity extends Activity {
         root.addView(list, Ui.lp(Ui.MATCH, 0, 1f));
         hint = Ui.hint(this, "");
         root.addView(hint);
-        nav = new NavBar(this, new int[]{R.drawable.nav_chat, R.drawable.nav_archive, R.drawable.nav_gear},
-                new String[]{"Messages", "Archived", "Settings"}, Theme.bold,
-                i -> show(i == 0 ? LIST : i == 1 ? ARCHIVED : SETTINGS));
-        root.addView(nav);
         setContentView(root);
 
         show(LIST);
@@ -243,31 +225,19 @@ public class MainActivity extends Activity {
 
     private void show(int to) {
         page = to;
-        searching = false;
         title.setText(to == NEW ? "New chat" : to == ARCHIVED ? "Archived"
-                : to == BLOCKED ? "Blocked" : to == SETTINGS ? "Settings" : "Messages");
-        for (int i = 1; i < heading.getChildCount(); i++) {
-            heading.getChildAt(i).setVisibility(to == LIST ? View.VISIBLE : View.GONE);
-        }
-        header.setVisibility(to == NEW ? View.VISIBLE : View.GONE);
-        nav.setVisibility(to == NEW ? View.GONE : View.VISIBLE);
-        nav.select(to == ARCHIVED ? 1 : to == SETTINGS || to == BLOCKED ? 2 : 0);
+                : to == BLOCKED ? "Blocked numbers" : "Settings");
+        title.setVisibility(to == LIST ? View.GONE : View.VISIBLE);
+        header.setVisibility(to == LIST || to == NEW ? View.VISIBLE : View.GONE);
         field.setHint(to == NEW ? "Name or number" : "Search messages");
         hint.setText(to == NEW ? "OK:chat  CALL:call" : to == SETTINGS || to == BLOCKED ? "OK:select  BACK:close"
-                : "OK:open  hold#:menu");
+                : "OK:open  MENU:options");
         field.setText("");
         items.clear();
         adapter.notifyDataSetChanged();
         reload();
         if (to == NEW) field.requestFocus();
         else list.requestFocus();
-    }
-
-    private void search() {
-        searching = true;
-        header.setVisibility(View.VISIBLE);
-        field.requestFocus();
-        getSystemService(InputMethodManager.class).showSoftInput(field, 0);
     }
 
     private boolean isDefault() {
@@ -348,7 +318,14 @@ public class MainActivity extends Activity {
         if (shown == 0) {
             out.add(header(query.isEmpty() ? archived ? "Nothing archived" : "No messages yet" : "No match"));
         }
+        if (page == LIST && query.isEmpty()) out.add(0, start());
         return out;
+    }
+
+    private Item start() {
+        Item i = item("+ Start chat", null, () -> show(NEW));
+        i.strong = true;
+        return i;
     }
 
     private void open(Data.Conversation v) {
@@ -381,7 +358,7 @@ public class MainActivity extends Activity {
 
     private List<Item> settings() {
         List<Item> out = new ArrayList<>();
-        out.add(header("General"));
+        out.add(header("// General"));
         out.add(item("Default app", isDefault() ? "This app" : "Another app. OK to change", () -> {
             if (isDefault()) startActivity(new Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS));
             else askDefault();
@@ -390,7 +367,7 @@ public class MainActivity extends Activity {
                 new Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
                         .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())
                         .putExtra(Settings.EXTRA_CHANNEL_ID, Notif.CHANNEL))));
-        out.add(header("Messages"));
+        out.add(header("// Messages"));
         out.add(item("Blocked numbers", null, () -> show(BLOCKED)));
         out.add(toggle("Delivery reports", Prefs.REPORTS));
         out.add(toggle("Group messaging", Prefs.GROUP));
@@ -429,59 +406,49 @@ public class MainActivity extends Activity {
         return i;
     }
 
-    private View row(int at) {
-        Item i = items.get(at);
+    private View row(Item i) {
         if (i.header) {
-            TextView t = Ui.text(this, i.title, 17, Theme.dim);
-            t.setPadding(Theme.px(12), Theme.px(14), Theme.px(12), Theme.px(8));
+            TextView t = Ui.text(this, i.title, 18, Theme.dim);
+            t.setPadding(Theme.px(8), Theme.px(8), Theme.px(8), Theme.px(2));
             return t;
         }
         LinearLayout r = Ui.row(this);
-        boolean first = at == 0 || items.get(at - 1).header;
-        boolean last = at == items.size() - 1 || items.get(at + 1).header;
-        // Conversations and people sit on the black page; settings are grouped on a card.
-        boolean plain = i.avatar != null;
-        r.setBackground(new Group(first, last && !plain, plain ? 0 : Theme.card, Theme.px(18),
-                Theme.px(plain ? 74 : 14)));
-        r.setMinimumHeight(Theme.px(i.avatar != null ? 76 : 58));
-        r.setPadding(Theme.px(plain ? 8 : 14), Theme.px(8), Theme.px(plain ? 4 : 14), Theme.px(8));
+        r.setBackground(Theme.shape(i.strong ? Theme.cardHi : Theme.surface,
+                i.strong ? Theme.text : Theme.line, 1, 6));
+        r.setMinimumHeight(Theme.px(i.avatar != null ? 72 : 56));
+        r.setPadding(Theme.px(10), Theme.px(8), Theme.px(12), Theme.px(8));
         if (i.avatar != null) {
-            Avatar a = new Avatar(this, 52);
+            Avatar a = new Avatar(this, 46);
             a.setName(i.avatar);
             LinearLayout.LayoutParams ap = Ui.lp(Ui.WRAP, Ui.WRAP);
-            ap.rightMargin = Theme.px(14);
+            ap.rightMargin = Theme.px(12);
             r.addView(a, ap);
         }
         LinearLayout col = Ui.column(this);
         LinearLayout top = Ui.row(this);
-        TextView name = Ui.text(this, i.title, 21, Theme.text);
+        TextView name = Ui.text(this, i.title, 20, Theme.text);
         Ui.oneLine(name);
         top.addView(name, Ui.lp(0, Ui.WRAP, 1f));
-        boolean isSwitch = i.right != null && i.right.startsWith("[");
-        if (i.right != null && !isSwitch) {
+        if (i.right != null) {
             TextView right = Ui.text(this, i.right, 15, i.strong ? Theme.text : Theme.dim);
-            right.setTypeface(Theme.regular);
             right.setPadding(Theme.px(8), 0, 0, 0);
             top.addView(right);
         }
         col.addView(top);
         if (i.sub != null) {
             TextView sub = Ui.text(this, i.sub, 16, i.strong ? Theme.text : Theme.dim);
-            if (!i.strong) sub.setTypeface(Theme.regular);
             Ui.oneLine(sub);
-            sub.setPadding(0, Theme.px(7), 0, 0);
+            sub.setPadding(0, Theme.px(6), 0, 0);
             col.addView(sub);
         }
         r.addView(col, Ui.lp(0, Ui.WRAP, 1f));
-        if (isSwitch) r.addView(Kit.toggle(this, i.right.equals("[ON]")));
         r.setGravity(Gravity.CENTER_VERTICAL);
         return r;
     }
 
     private static String when(long date) {
-        String format = DateUtils.isToday(date) ? "h:mm a"
-                : System.currentTimeMillis() - date < 6 * DateUtils.DAY_IN_MILLIS ? "EEEE" : "MMM d";
-        return new SimpleDateFormat(format, Locale.US).format(new Date(date));
+        if (DateUtils.isToday(date)) return new SimpleDateFormat("HH:mm", Locale.US).format(new Date(date));
+        return new SimpleDateFormat("MMM d", Locale.US).format(new Date(date));
     }
 
     private void options() {
@@ -546,17 +513,6 @@ public class MainActivity extends Activity {
     /** Holding # opens the menu, except while typing, where # belongs to the keyboard. */
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
-        int k = e.getKeyCode();
-        boolean left = k == KeyEvent.KEYCODE_DPAD_LEFT, right = k == KeyEvent.KEYCODE_DPAD_RIGHT;
-        // Left and Right step through the menu bar, unless they are moving along text or the header icons.
-        if ((left || right) && page != NEW && !field.hasFocus() && (page != LIST || list.hasFocus())) {
-            if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
-                int[] pages = {LIST, ARCHIVED, SETTINGS};
-                int now = page == ARCHIVED ? 1 : page == LIST ? 0 : 2;
-                show(pages[(now + (right ? 1 : 2)) % 3]);
-            }
-            return true;
-        }
         if (e.getKeyCode() == KeyEvent.KEYCODE_POUND && !(getCurrentFocus() instanceof EditText)) {
             if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 1) openMenu();
             return true;
@@ -586,10 +542,8 @@ public class MainActivity extends Activity {
             forward = null;
             forwardPicture = null;
             show(LIST);
-        } else if (searching || field.getText().length() > 0) {
+        } else if (field.getText().length() > 0) {
             field.setText("");
-            searching = false;
-            header.setVisibility(View.GONE);
             list.requestFocus();
         } else {
             super.onBackPressed();

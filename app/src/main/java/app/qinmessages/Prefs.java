@@ -17,7 +17,7 @@ final class Prefs {
 
     /** Group messaging and automatic picture downloads start on, the rest off. */
     static boolean on(Context c, String key) {
-        return sp(c).getBoolean(key, key.equals(GROUP) || key.equals(AUTO_MMS) || key.equals(HIDE_HINT));
+        return sp(c).getBoolean(key, key.equals(GROUP) || key.equals(AUTO_MMS));
     }
 
     static void toggle(Context c, String key) {
