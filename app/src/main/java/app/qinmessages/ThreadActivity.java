@@ -124,7 +124,7 @@ public class ThreadActivity extends Activity {
                 Ui.lp(Theme.px(48), Theme.px(52)));
         box = new EditText(this);
         box.setId(View.generateViewId());
-        box.setBackground(Theme.shape(Theme.surface, Theme.line, 1, 6));
+        box.setBackground(Theme.shape(Theme.FIELD, Theme.line, 1, 6));
         box.setPadding(Theme.px(12), Theme.px(10), Theme.px(12), Theme.px(10));
         box.setTextSize(TypedValue.COMPLEX_UNIT_PX, Theme.textPx(19));
         box.setTypeface(Theme.regular);

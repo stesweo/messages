@@ -90,10 +90,14 @@ public class MainActivity extends Activity {
         root.addView(title);
 
         header = Ui.row(this);
-        header.setBackground(Theme.shape(Theme.surface, Theme.line, 1, 6));
+        header.setBackground(Theme.shape(Theme.FIELD, Theme.line, 1, 6));
         header.setPadding(Theme.px(8), 0, Theme.px(4), 0);
         field = new EditText(this);
         field.setBackground(null);
+        field.setGravity(Gravity.CENTER_VERTICAL);
+        field.setIncludeFontPadding(false);
+        field.setMinHeight(0);
+        field.setPadding(Theme.px(8), 0, 0, 0);
         field.setSingleLine(true);
         field.setImeOptions(EditorInfo.IME_FLAG_NO_EXTRACT_UI | EditorInfo.IME_FLAG_NO_FULLSCREEN
                 | EditorInfo.IME_ACTION_DONE);
@@ -110,7 +114,7 @@ public class MainActivity extends Activity {
         });
         header.addView(Ui.button(this, R.drawable.ic_search, "Search", () -> field.requestFocus()),
                 Ui.lp(Theme.px(48), Theme.px(48)));
-        header.addView(field, Ui.lp(0, Ui.WRAP, 1f));
+        header.addView(field, Ui.lp(0, Ui.MATCH, 1f));
         header.addView(Ui.button(this, R.drawable.ic_more, "Options", this::options),
                 Ui.lp(Theme.px(48), Theme.px(48)));
         LinearLayout.LayoutParams hp = Ui.lp(Ui.MATCH, Theme.px(58));
